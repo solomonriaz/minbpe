@@ -116,6 +116,17 @@ tokenizer.encode("<|endoftext|>hello world", allowed_special="all")
 
 You can of course add more tokens after that as well, as you like. Finally, I'd like to stress that I tried hard to keep the code itself clean, readable and hackable. You should not have feel scared to read the code and understand how it works. The tests are also a nice place to look for more usage examples. That reminds me:
 
+## every tokenization at once
+
+BPE gives you one tokenization of a string, but a vocabulary usually allows a huge number of others that decode to the same text. [minbpe/lattice.py](minbpe/lattice.py) counts them all and samples from them exactly, which gives you subword regularization (a data augmentation for language models) from any trained tokenizer:
+
+```python
+from minbpe import GPT4Tokenizer, Lattice
+lattice = Lattice(GPT4Tokenizer())
+lattice.count("hello world")             # how many token sequences decode to this
+lattice.sample("hello world", alpha=0.5) # a random one, higher alpha favors fewer tokens
+```
+
 ## tests
 
 We use the pytest library for tests. All of them are located in the `tests/` directory. First `pip install pytest` if you haven't already, then:
